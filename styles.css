@@ -345,3 +345,42 @@ main.wrap{grid-template-columns:minmax(0,1fr)}
 @keyframes dz{from{opacity:1;transform:translateX(-50%) rotate(0)}to{opacity:1;transform:translateX(-50%) rotate(360deg)}}
 @keyframes m-faint{0%{transform:none}10%{transform:rotate(-4deg) translateX(-3px)}20%{transform:rotate(5deg) translateX(3px)}30%{transform:rotate(-7deg) translateY(4px)}45%,80%{transform:translateY(48%) rotate(-16deg) scale(.96)}95%{transform:translateY(8%) rotate(-3deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.dzy{animation:none!important}}
+
+/* ---------- progresión, medallas y ALL IN global */
+.progression{display:grid;gap:6px;padding:9px 10px;border:1px solid color-mix(in srgb,var(--ac) 48%,var(--ln));border-radius:10px;background:linear-gradient(120deg,color-mix(in srgb,var(--ac) 15%,var(--pn)),var(--pn2))}
+.pr-head,.pr-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.pr-head{font:700 .88rem var(--hf);letter-spacing:.03em}.pr-foot{font-size:.69rem;color:var(--mu)}
+.pr-track{height:8px;border-radius:20px;overflow:hidden;background:var(--bg);box-shadow:inset 0 1px 3px #0008}.pr-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#39c9ed,#8c75ff,#ffc45d);box-shadow:0 0 10px #8c75ff88;transition:width .35s}
+.medal{font-size:.75rem;color:#ffd36b;background:#b8872b22;border:1px solid #d7a94388;border-radius:20px;padding:3px 7px;white-space:nowrap}
+#caseAll,#upAll{width:100%;min-height:42px}#upAll{font-size:.78rem}#caseAll:disabled,#upAll:disabled{opacity:.45;filter:grayscale(.5)}
+
+/* Cartas con fondo opaco y palos diferenciados: evita que se pierdan sobre el paño */
+.pc{box-sizing:border-box;object-fit:contain;padding:3px;border-radius:8px;background:linear-gradient(145deg,#fff,#e8edf3);border:1px solid #d2d9e2;box-shadow:0 5px 12px #0008, inset 0 0 0 1px #ffffffaa;}
+.pc[data-k$="_of_hearts"],.pc[data-k$="_of_diamonds"]{background:linear-gradient(145deg,#fff7f7,#f4dfe3);border-color:#e9b8c0}
+.pc[data-k$="_of_clubs"],.pc[data-k$="_of_spades"]{background:linear-gradient(145deg,#fff,#dce5ef);border-color:#aebdce}
+.pc[data-k="back"]{background:repeating-linear-gradient(45deg,#183d65 0 5px,#e6bd66 5px 7px);border:3px solid #e9d39c}
+
+/* Mesa de blackjack: paño con profundidad, ribete y zonas de juego */
+.bjt{position:relative;isolation:isolate;overflow:hidden;padding:18px;background:radial-gradient(ellipse at 50% 18%,#267d54 0%,#15563a 44%,#0b3022 100%);border:3px solid #6c4829;box-shadow:inset 0 0 0 2px #d1a15c55,inset 0 0 65px #031b12aa,0 12px 30px #0007}
+.bjt::before{content:"";position:absolute;inset:8px;border:1px solid #d6b16c55;border-radius:10px;pointer-events:none;z-index:-1}
+.bjt::after{content:"♠  ♥  BLACKJACK  ♦  ♣";position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font:700 clamp(1.1rem,4vw,2.4rem) var(--hf);letter-spacing:.2em;color:#ffffff0b;white-space:nowrap;pointer-events:none;z-index:-1}
+.bjt>.hand,.bjt>.dlr,.bjt>.tip,.bjt>.bjc,.bjt>#bjRes{position:relative;z-index:1}
+.dlr{align-items:center;min-height:150px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,#061d16aa,#0c3927aa,#061d16aa);border:1px solid #c7a05a55}
+.dv{height:148px;filter:drop-shadow(0 8px 10px #0008)}
+.say{box-shadow:0 5px 15px #0005;border:1px solid #d9e0e8}
+.hand{padding:10px 12px;border-radius:10px;background:#041e1590;border:1px solid #c5a15b44;min-height:150px}
+.cards{min-height:124px;padding-top:8px;align-items:flex-start}
+.bjbb{gap:8px}
+@media(max-width:600px){.bjt{padding:12px}.dlr{min-height:120px;padding:5px}.dv{height:122px}.hand{min-height:132px;padding:8px}.cards{min-height:112px}.pr-foot{font-size:.64rem}}
+
+/* Parche v10: rachas y personalidad del crupier */
+.bj-streak{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:10px auto 16px;padding:9px 14px;width:max-content;max-width:94%;border:1px solid #ffffff20;border-radius:999px;background:linear-gradient(110deg,#171b25,#25202a);color:#dce2ee;font-size:13px;box-shadow:0 5px 18px #0003}
+.bj-streak .fire{font-size:21px;filter:drop-shadow(0 0 5px #ff7b22)}
+.bj-streak> b{font-size:19px;color:#ffad42;min-width:18px;text-align:center}
+.bj-streak small{color:#9da8ba}.bj-streak small b{color:#ffd18b}
+.bj-streak.hot{border-color:#ff8a32aa;box-shadow:0 0 18px #ff782633,inset 0 0 16px #ff782611}
+#dv.lean{transform:rotate(-5deg) translateX(-7px)}
+#dv.sass .say{border-color:#ff8d55;box-shadow:0 0 18px #ff7b3340}
+#dv.celebrate{animation:dealerCelebrate .48s ease-in-out 2}
+#dv.shuffle-show{animation:dealerShuffle .28s ease-in-out 5}
+@keyframes dealerCelebrate{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(4deg)}70%{transform:translateY(-4px) rotate(-4deg)}}
+@keyframes dealerShuffle{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-3deg)}75%{transform:translateX(5px) rotate(3deg)}}
