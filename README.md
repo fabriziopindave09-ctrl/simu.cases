@@ -10,13 +10,17 @@ Nada de lo que sale existe en Steam ni tiene valor real. Es solo para vivir la e
 - **Sonidos** generados con WebAudio (sin archivos): clics de ruleta que se frenan, acordes que suben según la rareza, estruendo + confeti + destello en encubiertos y dorados, monedas al vender. Botón 🔊 en el encabezado.
 - **Upgrader:** elegís ítems del inventario y un premio mayor. Chance = valor puesto ÷ valor del premio × 95 % (5 % de ventaja de la casa), tope 90 %, multiplicador de ×1,1 a ×100. El premio llega en estado «algo desgastada».
 - **Blackjack** contra el crupier: apostás skins del inventario (pedir o plantarse, blackjack paga 3:2, el crupier se planta en 17). Si ganás, cobrás en skins del mismo valor.
+- **Botón ALL IN:** selecciona todo el inventario como apuesta. Pide confirmación (tocás dos veces) y el crupier reacciona. Hay un botón «Limpiar» para deshacer la selección.
+- **Crupier animado:** respira, parpadea, mueve la boca mientras habla (con el texto escribiéndose en el globo) y hace un gesto distinto según la jugada: reparte, piensa, se alegra, se lamenta, se sorprende con un blackjack o se pasa de 21. Las cartas vuelan hasta la mesa una por una, la carta oculta del crupier se da vuelta y la mesa destella en verde, rojo o blanco según el resultado.
+- **Propina al crupier:** botones de $1, $5 y $20 que salen del saldo (el crupier agradece distinto según el monto) y un **porro** de $2: al dárselo se le ponen los ojos rojos y medio caídos, aparece el humito y se pone a tirar frases de la calle un rato (habla más lento y grave). Después se le pasa. Si le das demasiados porros seguidos (el límite se sortea entre 4 y 6 por tanda), los ojos se le ponen rojísimos y hay **70 % de probabilidad de que le dé la pálida**: se pone blanco, se marea, se desploma detrás de la mesa unos segundos y vuelve diciendo que no fuma más (casi). En el otro 30 % se queda con los ojos rojos diciendo que está bien. La propina no cambia las probabilidades del juego.
+- **Inspección 3D mejorada:** el ítem tiene espesor real (capas), un brillo que recorre solo la silueta según el ángulo, sombra en el piso, aura y destellos en los ítems raros, flotación suave, zoom (rueda, pellizco, botones o teclas +/−), vistas rápidas (frente, lado, dorso), doble toque para reiniciar y giro con flechas del teclado.
 - **Voz del crupier:** frases distintas según cada jugada (ES/EN), leídas con la voz de síntesis del navegador (usa una voz «Google» si el dispositivo la tiene; en Chrome y Android suele estar). Botón 🗣️ para silenciarla.
 - Saldo a tu medida, apertura ×1/×5/×10/×25, inventario con búsqueda y orden, estadísticas, ES/EN, modo claro/oscuro y 6 colores.
 
 ## Archivos
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | Página, encabezado, secciones y ventana de contenido de cada caja |
+| `index.html` | Página, encabezado, secciones, crupier y ventana de contenido de cada caja |
 | `styles.css` | Temas (variables CSS y atributos `data-mode` / `data-ac`), ruleta, grillas y adaptación a celular |
 | `data.js` | Catálogo generado: rarezas, desgastes, 1.305 ítems con imagen y precio, cajas reales y textos ES/EN |
 | `script.js` | Lógica: estado, sorteo, ruleta, ventas, estadísticas e ilustraciones |

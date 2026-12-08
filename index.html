@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -94,14 +94,15 @@
 
   <section class="sec" id="bj">
     <h2 data-i="bj"></h2><p class="sub" data-i="bj_sub"></p>
-    <div class="bjt">
-      <div class="dlr"><img src="img/dealer.png" alt="Crupier" width="110" height="132"><div class="say" id="bjSay" aria-live="polite"></div><button class="ic" id="bVox" aria-pressed="true">🗣️</button></div>
+    <div class="bjt" id="bjt">
+      <div class="dlr"><div class="dv" id="dv" data-mood="idle"><div class="dvi"><img src="img/dealer.png" alt="Crupier" width="110" height="132"><svg class="dvf" viewBox="0 0 300 360" aria-hidden="true"><circle class="eyr" cx="128" cy="144" r="9.5"/><circle class="eyr" cx="172" cy="144" r="9.5"/><ellipse class="lid" cx="128" cy="144" rx="8.5" ry="9"/><ellipse class="lid" cx="172" cy="144" rx="8.5" ry="9"/><ellipse class="mth" cx="150" cy="178" rx="15" ry="8.5"/><g class="jnt"><rect x="160" y="174" width="46" height="6.5" rx="3" fill="#f4efe0" transform="rotate(-10 160 177)"/><circle class="emb" cx="205" cy="168.5" r="3.6"/></g><path class="swt" d="M224 112c9 15 9 24 0 27-9-3-9-12 0-27z"/></svg><i class="smk"></i><i class="smk"></i><i class="smk"></i><i class="dzy" aria-hidden="true">💫</i></div><div class="say" id="bjSay" aria-live="polite"></div><button class="ic" id="bVox" aria-pressed="true">🗣️</button></div>
+      <div class="tip"><span class="lbl" data-i="tip"></span><button class="btn" data-tip="1">$1</button><button class="btn" data-tip="5">$5</button><button class="btn" data-tip="20">$20</button><button class="btn joint" data-tip="porro">🌿 <span data-i="tip_joint"></span> · $2</button><span class="tipt" id="tipT"></span></div>
       <div class="hand"><span class="lbl"><span data-i="bj_dealer"></span> · <b id="bjDS"></b></span><div class="cards" id="bjD"></div></div>
       <div class="hand"><span class="lbl"><span data-i="bj_you"></span> · <b id="bjPS"></b></span><div class="cards" id="bjP"></div></div>
       <div class="bjc"><b id="bjStake"></b><button class="btn pri" id="bjDeal" data-i="bj_deal"></button><button class="btn pri" id="bjHit" data-i="bj_hit" hidden></button><button class="btn" id="bjStand" data-i="bj_stand" hidden></button></div>
       <div id="bjRes"></div>
     </div>
-    <div class="lbl" data-i="bj_bet"></div>
+    <div class="bjb"><div class="lbl" data-i="bj_bet"></div><div class="bjbb"><button class="btn allin" id="bjAll" data-i="bj_all"></button><button class="btn" id="bjClr" data-i="bj_clr"></button></div></div>
     <div class="grid" id="bjIn"></div>
   </section>
 
@@ -130,7 +131,7 @@
 <dialog id="dlg" aria-label="Contenido de la caja"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="data.js?v=5"></script>
-<script src="script.js?v=5"></script>
+<script src="data.js?v=8"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>
