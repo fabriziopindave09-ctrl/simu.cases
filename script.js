@@ -7,7 +7,7 @@ var STORE='cs2sim-v2',PAGE=48;
 var ACS={amber:'#f2a93b',cyan:'#2cc8e8',green:'#3ddc84',violet:'#a78bfa',red:'#ff5d5d',pink:'#ff7ac6'};
 
 /* ---------- estado */
-var DEF=function(){return{bal:500,uid:1,inv:[],progress:{level:0,xp:0,medals:0,totalXp:0},
+var DEF=function(){return{bal:500,debt:0,uid:1,agent:'agent-mercenario.png',inv:[],progress:{level:0,xp:0,medals:0,totalXp:0},
   hist:{tips:0,spent:0,won:0,opened:0,best:null,counts:{1:0,2:0,3:0,4:0,5:0},st:0,bjStreak:0,bjBestStreak:0,bjWins:0},
   set:{lang:'es',mode:'dark',ac:'amber',fast:false,snd:true,vox:true,qty:1,sort:'val',tag:'all',cid:'clasica'}}};
 var S=DEF();
@@ -62,9 +62,9 @@ function svgArt(it){
   var u='data:image/svg+xml,'+encodeURIComponent(svg);AC.set(k,u);return u;
 }
 
-function art(it){var e=IT[it.w+'|'+it.s];return e?IMGB+e[0]+'/256fx256f':svgArt(it)}
+function art(it){if(it.asset)return it.asset;var e=IT[it.w+'|'+it.s];return e&&e[0]?IMGB+e[0]+'/256fx256f':'img/skin-placeholder.png'}
 function im(it,w,h){return '<img src="'+art(it)+'" alt="" decoding="async" data-w="'+esc(it.w)+'" data-s="'+esc(it.s)+'" data-r="'+it.r+'"'+(w?' width="'+w+'" height="'+h+'"':'')+'>'}
-document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.dataset.r&&!i.dataset.fb){i.dataset.fb=1;i.src=svgArt({w:i.dataset.w,s:i.dataset.s,r:+i.dataset.r})}},true);
+document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.dataset.r&&!i.dataset.fb){i.dataset.fb=1;i.src='img/skin-placeholder.png'}},true);
 
 /* ---------- sonido (WebAudio, sin archivos) */
 var AU;
@@ -149,7 +149,7 @@ function renderQty(){
   $('#fast').checked=!!S.set.fast;
 }
 function renderBal(){
-  $('#bal').textContent=money(S.bal);
+  $('#bal').textContent=money(S.bal);renderBank();
   var c=curCase(),tot=r2(c.price*S.set.qty),b=$('#bOpen');
   b.disabled=busy||S.bal<tot;
   renderTip();
@@ -179,13 +179,13 @@ function renderInv(){
   $('#bMore').hidden=list.length<=shown;
 }
 var XP_PER_CASE=40,MAX_LEVEL=15;
-function xpNeeded(level){return 400+level*100}
+function xpNeeded(level){return 500+level*250}
 function addXP(amount,source){
   amount=Math.max(0,Math.floor(amount||0));if(!amount)return;
   var pr=S.progress||(S.progress={level:0,xp:0,medals:0,totalXp:0});
   pr.xp+=amount;pr.totalXp+=amount;
   while(pr.level<MAX_LEVEL&&pr.xp>=xpNeeded(pr.level)){pr.xp-=xpNeeded(pr.level);pr.level++;toast('¡Subiste al nivel '+pr.level+'! +'+amount+' XP');}
-  if(pr.level>=MAX_LEVEL){pr.level=0;pr.xp=0;pr.medals=(pr.medals||0)+1;S.bal=r2(S.bal+2000);toast('¡MEDALLA CONSEGUIDA! +$2.000 de recompensa');}
+  if(pr.level>=MAX_LEVEL){pr.level=0;pr.xp=0;pr.medals=(pr.medals||0)+1;applyProfit(3000);toast('¡MEDALLA CONSEGUIDA! +$3.000 · +$3.000 de crédito');}
   save();renderProgress();renderBal();
 }
 function renderProgress(){
@@ -194,7 +194,7 @@ function renderProgress(){
   var level=p.level===0&&p.medals?'0 · PRESTIGIO '+p.medals:p.level;
   var el=$('#progression');if(el)el.innerHTML='<div class="pr-head"><b>⭐ NIVEL '+level+'</b>'+medal+'</div><div class="pr-track"><i style="width:'+pct+'%"></i></div><div class="pr-foot"><span>'+p.xp.toLocaleString('es-AR')+' / '+need.toLocaleString('es-AR')+' XP</span><span>Máximo 15 · '+XP_PER_CASE+' XP/caja</span></div>';
 }
-function renderAll(){renderI18n();renderProgress();renderSnd();renderSw();renderChips();renderCases();renderOdds();renderQty();renderBal();renderStats();renderInv();$('#sort').value=S.set.sort}
+function renderAll(){renderI18n();renderProgress();renderSnd();renderSw();renderChips();renderCases();renderOdds();renderQty();renderBal();renderStats();renderInv();renderMaterials();renderBank();$('#sort').value=S.set.sort}
 
 /* ---------- ruleta y apertura */
 function resetStrip(){
@@ -247,16 +247,42 @@ function finish(drops,many){
   renderBal();renderStats();renderInv();
   fx(Math.max.apply(null,drops.map(function(d){return d.r})));
 }
+function creditLimit(){return 10000+((S.progress&&S.progress.medals)||0)*3000}
+function applyProfit(amount){
+  amount=r2(Math.max(0,amount||0));
+  var paid=Math.min(S.debt||0,amount);
+  S.debt=r2((S.debt||0)-paid);
+  S.bal=r2(S.bal+amount-paid);
+  S.hist.won=r2(S.hist.won+amount);
+  return{paid:paid,net:r2(amount-paid)};
+}
+function renderBank(){
+  var d=$('#bankDebt'),l=$('#bankLimit'),b=$('#bLoan'),p=$('#bPayDebt');
+  if(!d)return;
+  d.textContent=money(S.debt||0);l.textContent='Límite: '+money(creditLimit())+' · Disponible: '+money(Math.max(0,creditLimit()-(S.debt||0)));
+  b.disabled=(S.debt||0)>=creditLimit();p.disabled=!(S.debt>0&&S.bal>0);
+  b.textContent='Solicitar '+money(Math.min(10000,Math.max(0,creditLimit()-(S.debt||0))));
+}
+function requestCredit(){
+  var available=r2(Math.max(0,creditLimit()-(S.debt||0))),amount=Math.min(10000,available);
+  if(amount<=0){toast('Límite de crédito alcanzado');return}
+  S.debt=r2((S.debt||0)+amount);S.bal=r2(S.bal+amount);save();renderBal();renderBank();toast('Crédito acreditado: '+money(amount));
+}
+function payDebt(){
+  var amount=Math.min(S.debt||0,S.bal);
+  if(amount<=0)return;
+  S.bal=r2(S.bal-amount);S.debt=r2(S.debt-amount);save();renderBal();renderBank();toast('Pagaste '+money(amount)+' de deuda');
+}
 function sell(id){
   var i=S.inv.findIndex(function(x){return x.id===id});if(i<0)return;
-  var it=S.inv.splice(i,1)[0];SND.coin();S.bal=r2(S.bal+it.price);S.hist.won=r2(S.hist.won+it.price);
+  var it=S.inv.splice(i,1)[0];SND.coin();applyProfit(it.price);
   save();renderBal();renderStats();renderInv();toast(T('sold')+' '+money(it.price));
   var b=$('#result').querySelector('[data-sell="'+id+'"]');if(b)b.replaceWith(Object.assign(document.createElement('span'),{className:'good',textContent:T('sold')+' '+money(it.price)}));
 }
 function sellMany(ids){
   var tot=0,set={};ids.forEach(function(i){set[i]=1});
   S.inv=S.inv.filter(function(it){if(set[it.id]){tot+=it.price;return false}return true});
-  SND.coins(ids.length);tot=r2(tot);S.bal=r2(S.bal+tot);S.hist.won=r2(S.hist.won+tot);save();renderBal();renderStats();renderInv();
+  SND.coins(ids.length);tot=r2(tot);applyProfit(tot);save();renderBal();renderStats();renderInv();
   toast(T('sold')+' '+money(tot));return tot;
 }
 
@@ -512,7 +538,7 @@ function bjEnd(o){
     addXP(o==='bj'?180:120,'blackjack');
     dealerQuirk(o);
     var rw=bjReward(r2(bj.val*(o==='bj'?1.5:1)));rw.items.forEach(function(i){S.inv.push(i);if(!S.hist.best||i.price>S.hist.best.price)S.hist.best={w:i.w,s:i.s,price:i.price}});
-    if(rw.left>0)S.bal=r2(S.bal+rw.left);
+    if(rw.left>0)applyProfit(rw.left);
     h='<div class="rhead"><b>'+T(msg)+' · '+T('bj_prize')+': '+money(r2(bj.val*(o==='bj'?1.5:1)))+(rw.left>0?' ('+money(rw.left)+' '+T('bj_left')+')':'')+'</b></div><div class="grid">'+rw.items.map(function(it){return card(it)}).join('')+'</div>';
     fx(Math.max(o==='bj'?3:0,rw.items.reduce(function(a,b){return Math.max(a,b.r)},0)));bjSay(o==='bj'?'bj':o==='dbust'?'dbust':'win');if(Math.random()<.38)setTimeout(function(){bjSay('taunt')},850);
   }else{
@@ -546,13 +572,54 @@ function viewCase(id){
   if(d.showModal)d.showModal();else d.setAttribute('open','');
 }
 
+/* ---------- caja exclusiva de materias primas */
+var MATERIALS=[
+ {id:'gold',name:'Oro · 1 g',price:121.75,rar:5,img:'gold.png',chance:8},
+ {id:'diamond',name:'Diamante · 1 ct',price:900,rar:5,img:'diamond.png',chance:2},
+ {id:'silver',name:'Plata · 100 g',price:148,rar:4,img:'silver.png',chance:18},
+ {id:'copper',name:'Cobre · 1 kg',price:12.4,rar:2,img:'copper.png',chance:30},
+ {id:'bronze',name:'Bronce · 1 kg',price:8,rar:1,img:'bronze.png',chance:27},
+ {id:'oil',name:'Petróleo · 50 L',price:25.5,rar:3,img:'oil.png',chance:15}
+];
+function materialArt(it){return it.asset||null}
+function renderMaterials(){
+ var box=$('#materialPrices');if(!box)return;
+ box.innerHTML='<p class="lbl" style="grid-column:1/-1">Valores simulados de referencia en USD; oro/plata/cobre/petróleo aproximados al 08-12-2026. Diamante y bronce son valores de juego.</p>'+MATERIALS.map(function(m){return '<div class="material-price"><img src="img/materials/'+m.img+'" alt=""><span>'+m.name+'<b>'+money(m.price)+'</b></span></div>'}).join('');
+ var ag=$('#agentGrid');if(ag){
+  var names={'agent-mercenario.png':'Mercenario','agent-viper.png':'Viper','agent-elite.png':'Élite','agent-ghost.png':'Fantasma','agent-urban.png':'Urbano','agent-royal.png':'Royal'};
+  ag.innerHTML=Object.keys(names).map(function(k){return '<button class="agent-card" data-agent="'+k+'" aria-pressed="'+(S.agent===k)+'"><img src="img/agents/'+k+'" alt=""><b>'+names[k]+'</b></button>'}).join('');
+ }
+}
+var EXCLUSIVE_SKINS=['AWP|Medusa','AUG|Akihabara Accept','AWP|The Prince','M4A1-S|Knight','Negev|Mjölnir'];
+function openExclusive(){
+ var cost=25;if(S.bal<cost){toast('Saldo insuficiente para la caja Exclusivos');return}
+ S.bal=r2(S.bal-cost);S.hist.spent=r2(S.hist.spent+cost);
+ var it,m,skinDrop=Math.random()<.02;
+ if(skinDrop){
+   var key=pick(EXCLUSIVE_SKINS);it=build(key,4);m={name:it.w+' | '+it.s,rar:4,price:it.price};
+ }else{
+   var roll=Math.random()*100,acc=0;m=MATERIALS[MATERIALS.length-1];
+   for(var i=0;i<MATERIALS.length;i++){acc+=MATERIALS[i].chance;if(roll<acc){m=MATERIALS[i];break}}
+   it={id:S.uid++,w:m.name,s:'Exclusivos',r:m.rar,wi:0,fl:0,st:false,price:m.price,t:Date.now(),asset:'img/materials/'+m.img,material:m.id};
+ }
+ S.inv.push(it);S.hist.opened++;S.hist.counts[m.rar]=(S.hist.counts[m.rar]||0)+1;
+ $('#exclusiveResult').textContent='Obtuviste '+m.name+' · '+money(it.price);
+ $('#result').className='result one show';$('#result').style.setProperty('--rc',RAR[m.rar].hex);
+ $('#result').innerHTML='<img src="'+art(it)+'" alt=""><div><h3>'+esc(m.name)+'</h3><p>Drop de la caja Exclusivos · '+money(it.price)+'</p><button class="btn" data-sell="'+it.id+'">'+T('sell')+' '+money(it.price)+'</button></div>';
+ save();renderBal();renderStats();renderInv();SND.reveal(m.rar);addXP(40,'exclusive');
+}
+
 /* ---------- eventos */
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');
   if(e.target.id==='dlg'){$('#dlg').close();return}
   if(!t)return;
   var d=t.dataset;
-  if(d.id&&!busy){S.set.cid=d.id;save();renderCases();renderOdds();renderBal();resetStrip();$('#result').className='result'}
+  if(d.agent){S.agent=d.agent;save();renderMaterials()}
+  else if(t.id==='bLoan')requestCredit()
+  else if(t.id==='bPayDebt')payDebt()
+  else if(t.id==='bExclusive')openExclusive()
+  else if(d.id&&!busy){S.set.cid=d.id;save();renderCases();renderOdds();renderBal();resetStrip();$('#result').className='result'}
   else if(d.view)viewCase(d.view);
   else if(d.close)$('#dlg').close();
   else if(t.id==='bOpen')openCase();

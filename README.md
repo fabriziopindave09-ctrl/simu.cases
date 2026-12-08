@@ -52,3 +52,13 @@ Imágenes de ítems y cajas: © Valve Corporation (Steam / Counter-Strike 2), to
 
 ## Derechos
 © 2026 [tu nombre o alias].
+
+
+## Actualización v12
+- Banco con crédito inicial máximo de $10.000; cada medalla suma $3.000 al límite.
+- Las ganancias de ventas y premios en efectivo amortizan automáticamente la deuda antes de incrementar el saldo.
+- Cada medalla entrega $3.000.
+- Caja Exclusivos con drops de oro, diamante, plata, cobre, bronce y 50 litros de petróleo.
+- Galería cosmética de agentes y nuevos recursos PNG locales.
+- El catálogo incluye más de 1.300 skins; sus miniaturas de Steam se sirven en PNG y tienen fallback PNG local. Los nuevos recursos también son PNG.
+- Se incorporaron cinco skins premium adicionales a la caja Exclusivos: AWP | Medusa, AUG | Akihabara Accept, AWP | The Prince, M4A1-S | Knight y Negev | Mjölnir (drops especiales de baja probabilidad).

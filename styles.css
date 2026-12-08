@@ -384,3 +384,18 @@ main.wrap{grid-template-columns:minmax(0,1fr)}
 #dv.shuffle-show{animation:dealerShuffle .28s ease-in-out 5}
 @keyframes dealerCelebrate{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(4deg)}70%{transform:translateY(-4px) rotate(-4deg)}}
 @keyframes dealerShuffle{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-3deg)}75%{transform:translateX(5px) rotate(3deg)}}
+
+/* Banco, exclusivos, materiales y agentes */
+.bank-mini{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-top:1px solid var(--ln);padding-top:10px}
+.bank-mini>div{display:grid;gap:2px}.bank-mini b{font:700 1.15rem var(--hf);color:var(--bad)}.bank-mini small{color:var(--mu);font-size:.72rem}
+.exclusive-case{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:18px;align-items:center;background:linear-gradient(135deg,#171e2a,#28202b);border:1px solid #a98a45;border-radius:14px;padding:14px}
+.exclusive-art{display:block}.exclusive-art img{width:100%;height:190px;object-fit:contain;filter:drop-shadow(0 8px 18px #0008)}
+.exclusive-case h3{font:700 1.45rem var(--hf);color:#e6c77b}.exclusive-case p{color:#c4cbd4;margin:8px 0 12px}.exclusive-case small{display:block;color:#aeb8c5;margin-top:10px}.exclusive-case a{color:#e6c77b}
+.exclusive-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.exclusive-actions span{color:#f1d58c;font-size:.85rem}
+.material-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.material-price{display:flex;align-items:center;gap:9px;background:var(--pn);border:1px solid var(--ln);border-radius:9px;padding:8px;font-size:.8rem}
+.material-price img{width:48px;height:40px;object-fit:contain}.material-price b{display:block;color:var(--ac)}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.agent-card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px;display:grid;gap:5px;text-align:center;cursor:pointer}
+.agent-card img{width:100%;height:110px;object-fit:contain}.agent-card[aria-pressed=true]{border:2px solid var(--ac);background:var(--pn2)}
+@media(max-width:600px){.exclusive-case{grid-template-columns:1fr}.exclusive-art img{height:150px}.bank-mini{grid-template-columns:1fr 1fr}.bank-mini>div{grid-column:1/-1}}
