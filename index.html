@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark" data-ac="amber">
+<head>
+<meta charset="UTF-8">
+<script>try{var q=JSON.parse(localStorage.getItem('cs2sim-v2')||'{}').set||{},d=document.documentElement;if(q.mode)d.dataset.mode=q.mode;if(q.ac)d.dataset.ac=q.ac;if(q.lang)d.lang=q.lang}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de cajas CS2 | Abrí cajas con dinero ficticio</title>
+<meta name="description" content="Simulador de cajas de CS2 con las cajas reales, imágenes oficiales de skins, cuchillos y guantes, ruleta con sonido, upgrader e inventario. Dinero ficticio, gratis y sin cuentas.">
+<meta name="theme-color" content="#0b1017">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131b26'/%3E%3Cpath d='M14 24l18-9 18 9v18l-18 9-18-9z' fill='none' stroke='%23f2a93b' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M14 24l18 9 18-9M32 33v18' fill='none' stroke='%23f2a93b' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Simulador de cajas CS2">
+<meta property="og:title" content="Simulador de cajas CS2 | Abrí cajas con dinero ficticio">
+<meta property="og:description" content="Cajas reales de CS2, más de 1.300 skins, cuchillos y guantes con imágenes oficiales, sonidos y upgrader. Sin dinero real.">
+<meta property="og:url" content="https://fabriziopindave09-ctrl.github.io/cases.sim/">
+<link rel="canonical" href="https://fabriziopindave09-ctrl.github.io/cases.sim/">
+<meta property="og:image" content="https://fabriziopindave09-ctrl.github.io/cases.sim/og-image.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simulador de cajas CS2: cajas reales, upgrader e inspección 3D">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fabriziopindave09-ctrl.github.io/cases.sim/og-image.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body>
+
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M14 24l18-9 18 9v18l-18 9-18-9zM14 24l18 9 18-9M32 33v18" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg><span>Case Sim</span></a>
+  <div class="tools">
+    <div class="sw" id="sw" role="group" aria-label="Color"></div>
+    <button class="ic" id="bMode" aria-label="Modo claro / oscuro" title="Modo claro / oscuro"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <button class="ic" id="bSnd" aria-label="Sonido" aria-pressed="true">🔊</button>
+    <button class="ic" id="bLang" aria-label="Idioma" title="ES / EN">EN</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Simulador de cajas CS2</h1>
+      <p class="sub" data-i="sub"></p>
+      <p class="tl"><b id="nSk"></b> <span data-i="skins"></span></p>
+    </div>
+    <div class="bal">
+      <span class="lbl" data-i="bal"></span>
+      <span class="num" id="bal">$0.00</span>
+      <div class="row">
+        <label for="setamt" class="lbl" data-i="setto"></label>
+        <input type="number" id="setamt" min="0" step="10" value="500" inputmode="decimal">
+        <button class="btn" id="bSet" data-i="apply"></button>
+      </div>
+      <div class="row">
+        <button class="btn" data-add="100">+$100</button><button class="btn" data-add="1000">+$1.000</button><button class="btn" data-add="10000">+$10.000</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sech"><h2 data-i="cases"></h2><div class="chips" id="chips" role="group"></div></div>
+    <div class="cases" id="cases"></div>
+  </section>
+
+  <section class="stage" aria-live="polite">
+    <div class="reel" id="reel"><div class="marker"></div><div class="strip" id="strip"></div></div>
+    <div class="ctrl">
+      <div class="odds" id="odds"></div>
+      <div class="go">
+        <label class="chk"><input type="checkbox" id="fast"><span data-i="fast"></span></label>
+        <div class="qty" id="qty" role="group"></div>
+        <button class="btn pri" id="bOpen"></button>
+      </div>
+    </div>
+    <div class="result" id="result"></div>
+  </section>
+
+  <section class="sec" id="upg">
+    <h2 data-i="up"></h2><p class="sub" data-i="up_sub"></p>
+    <div class="upg">
+      <div class="upl"><div class="lbl" data-i="up_in"></div><div class="grid" id="upIn"></div></div>
+      <div class="upm">
+        <div class="wheel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--pn2)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--good)" stroke-width="12" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/></svg><div class="needle" id="needle"><i></i></div><div class="wc"><span class="lbl" data-i="up_chance"></span><b id="wc">—</b></div></div>
+        <div class="upinfo" id="upInfo"></div>
+        <button class="btn pri" id="bUp"></button>
+        <div id="upRes" aria-live="polite"></div>
+      </div>
+      <div class="upr"><div class="lbl" data-i="up_out"></div><input type="search" id="upQ" data-ph="up_search" autocomplete="off"><div class="grid" id="upOut"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="bj">
+    <h2 data-i="bj"></h2><p class="sub" data-i="bj_sub"></p>
+    <div class="bjt">
+      <div class="dlr"><img src="img/dealer.png" alt="Crupier" width="110" height="132"><div class="say" id="bjSay" aria-live="polite"></div><button class="ic" id="bVox" aria-pressed="true">🗣️</button></div>
+      <div class="hand"><span class="lbl"><span data-i="bj_dealer"></span> · <b id="bjDS"></b></span><div class="cards" id="bjD"></div></div>
+      <div class="hand"><span class="lbl"><span data-i="bj_you"></span> · <b id="bjPS"></b></span><div class="cards" id="bjP"></div></div>
+      <div class="bjc"><b id="bjStake"></b><button class="btn pri" id="bjDeal" data-i="bj_deal"></button><button class="btn pri" id="bjHit" data-i="bj_hit" hidden></button><button class="btn" id="bjStand" data-i="bj_stand" hidden></button></div>
+      <div id="bjRes"></div>
+    </div>
+    <div class="lbl" data-i="bj_bet"></div>
+    <div class="grid" id="bjIn"></div>
+  </section>
+
+  <section class="sec">
+    <h2 data-i="stats"></h2>
+    <div class="stats" id="stats"></div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sech">
+      <h2 data-i="inv"></h2>
+      <div class="invtools">
+        <input type="search" id="q" data-ph="search" autocomplete="off">
+        <select id="sort" aria-label="Ordenar"><option value="val" data-i="by_val"></option><option value="rar" data-i="by_rar"></option><option value="new" data-i="by_new"></option></select>
+        <button class="btn" id="bSellAll" data-i="sellall"></button>
+      </div>
+    </div>
+    <div class="grid" id="inv"></div>
+    <button class="btn more" id="bMore" data-i="more" hidden></button>
+  </section>
+</main>
+
+<footer class="site wrap"><span data-i="foot"></span><p class="cred"><span data-i="cred"></span> <a href="https://github.com/ByMykel/CSGO-API" target="_blank" rel="noopener">ByMykel/CSGO-API</a> <span data-i="cred2"></span></p><p class="cred" data-i="cred3"></p><button class="lnk" id="bReset"></button></footer>
+
+<dialog id="dlg" aria-label="Contenido de la caja"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js?v=5"></script>
+<script src="script.js?v=5"></script>
+</body>
+</html>

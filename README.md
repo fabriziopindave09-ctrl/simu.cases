@@ -1,0 +1,50 @@
+# Simulador de cajas CS2 · Preview
+
+Sitio estático (HTML, CSS y JavaScript puros, sin build ni librerías) para **abrir cajas de CS2 con dinero ficticio**: se elige el saldo en USD, se abre la caja con una ruleta animada y se juntan skins, cuchillos y guantes en un inventario con estadísticas.
+
+Nada de lo que sale existe en Steam ni tiene valor real. Es solo para vivir la experiencia.
+
+## Qué incluye
+- **42 cajas reales de CS2** con su contenido original (más 2 cajas especiales de cuchillos y de guantes) y **1.305 ítems reales** con la imagen oficial de cada skin, cuchillo (con fases Doppler) y guante.
+- **Probabilidades reales:** 79,92 % grado militar, 15,98 % restringido, 3,2 % clasificado, 0,64 % encubierto y 0,26 % especial raro. Desgaste según el ancho del rango de float y 10 % de StatTrak™.
+- **Sonidos** generados con WebAudio (sin archivos): clics de ruleta que se frenan, acordes que suben según la rareza, estruendo + confeti + destello en encubiertos y dorados, monedas al vender. Botón 🔊 en el encabezado.
+- **Upgrader:** elegís ítems del inventario y un premio mayor. Chance = valor puesto ÷ valor del premio × 95 % (5 % de ventaja de la casa), tope 90 %, multiplicador de ×1,1 a ×100. El premio llega en estado «algo desgastada».
+- **Blackjack** contra el crupier: apostás skins del inventario (pedir o plantarse, blackjack paga 3:2, el crupier se planta en 17). Si ganás, cobrás en skins del mismo valor.
+- **Voz del crupier:** frases distintas según cada jugada (ES/EN), leídas con la voz de síntesis del navegador (usa una voz «Google» si el dispositivo la tiene; en Chrome y Android suele estar). Botón 🗣️ para silenciarla.
+- Saldo a tu medida, apertura ×1/×5/×10/×25, inventario con búsqueda y orden, estadísticas, ES/EN, modo claro/oscuro y 6 colores.
+
+## Archivos
+| Archivo | Para qué sirve |
+|---|---|
+| `index.html` | Página, encabezado, secciones y ventana de contenido de cada caja |
+| `styles.css` | Temas (variables CSS y atributos `data-mode` / `data-ac`), ruleta, grillas y adaptación a celular |
+| `data.js` | Catálogo generado: rarezas, desgastes, 1.305 ítems con imagen y precio, cajas reales y textos ES/EN |
+| `script.js` | Lógica: estado, sorteo, ruleta, ventas, estadísticas e ilustraciones |
+| `og-image.png` | Imagen que se ve al compartir el link en redes y mensajes |
+
+## Cómo probarlo y publicarlo
+**Probar en local:** abrí `index.html` en un navegador.
+
+**Publicar en GitHub Pages:**
+1. Subí el contenido de la carpeta a un repositorio.
+2. En *Settings → Pages*, elegí la rama principal y la carpeta raíz.
+3. Cuando cambies `script.js`, `data.js` o `styles.css`, subí el número `?v=` de sus enlaces en `index.html` para evitar que el navegador use una versión vieja guardada.
+4. Para que se vea la imagen al compartir el link, agregá en el `<head>` de `index.html` estas dos líneas con tu dirección real (las redes piden una dirección completa):
+   `<meta property="og:image" content="https://TU-USUARIO.github.io/TU-REPO/og-image.png">` y `<meta property="og:url" content="https://TU-USUARIO.github.io/TU-REPO/">`
+
+## Cómo está armado
+- **Sin dependencias:** cero librerías y sin íconos externos. Lo único que se pide a otro sitio es la tipografía (Google Fonts), con `preconnect` y una tipografía de respaldo.
+- **Imágenes:** URL del CDN de Steam (prefijo común en `IMGB`) con respaldo SVG propio si falla la carga.
+- **Estado único:** un objeto `S` (saldo, inventario, historial y preferencias) se guarda en `localStorage` con un pequeño retraso para no escribir en cada clic, y todo está dentro de `try/catch`.
+- **Temas:** colores como variables CSS. El modo y el acento se aplican con un script mínimo en el `<head>`, antes de pintar, para evitar el parpadeo.
+- **Inventario liviano:** se muestran 48 ítems por vez ("Ver más"), con `content-visibility:auto` en cada tarjeta y un solo manejador de clics para toda la página.
+- **Accesibilidad:** foco visible, botones reales, `aria-live` en la ruleta, ventana nativa `<dialog>` y `prefers-reduced-motion` (la animación se acorta si el sistema lo pide).
+- **Sumar una caja:** agregá un objeto a `CASES` en `data.js` (nombre, precio, contenido por rareza, y cuchillos o guantes posibles). Para sumar skins, agregalas como `Arma|Skin` en la rareza que corresponda; los precios de skins puntuales están en `PX`.
+
+## Créditos y aviso
+Cartas del blackjack: [Vector Playing Cards](https://code.google.com/p/vector-playing-cards/) (dominio público), en PNG desde [hayeah/playing-cards-assets](https://github.com/hayeah/playing-cards-assets) (MIT), en `img/cards/`. El crupier (`img/dealer.png`) es una ilustración propia.
+
+Imágenes de ítems y cajas: © Valve Corporation (Steam / Counter-Strike 2), tomadas del proyecto abierto [ByMykel/CSGO-API](https://github.com/ByMykel/CSGO-API) (licencia MIT). Las imágenes se cargan desde el CDN de Steam, así que hace falta internet; si una no carga se dibuja una ilustración de respaldo. Proyecto de fans sin relación con Valve. Los precios son aproximados y nada tiene valor real.
+
+## Derechos
+© 2026 [tu nombre o alias].
