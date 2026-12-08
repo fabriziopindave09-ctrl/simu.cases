@@ -399,3 +399,22 @@ main.wrap{grid-template-columns:minmax(0,1fr)}
 .agent-card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px;display:grid;gap:5px;text-align:center;cursor:pointer}
 .agent-card img{width:100%;height:110px;object-fit:contain}.agent-card[aria-pressed=true]{border:2px solid var(--ac);background:var(--pn2)}
 @media(max-width:600px){.exclusive-case{grid-template-columns:1fr}.exclusive-art img{height:150px}.bank-mini{grid-template-columns:1fr 1fr}.bank-mini>div{grid-column:1/-1}}
+
+/* v10: banco con préstamos, créditos de imágenes, crupier */
+.bank-loans{grid-column:1/-1;display:grid;gap:4px}
+.bank-loans .loan{display:flex;justify-content:space-between;gap:8px;background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font-size:.8rem}
+.bank-loans small{color:var(--mu);font-size:.72rem}.bank-loans .blog{color:var(--ac)}
+[data-add]:disabled{opacity:.5;cursor:not-allowed}
+.it .credit{display:block;font-style:normal;font-size:.55rem;line-height:1.1;color:var(--mu);padding:1px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it:has(.credit){height:auto;min-height:160px}
+.img-credits{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.img-credits summary{cursor:pointer;font-weight:600}
+.img-credits ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.img-credits li{display:flex;align-items:center;gap:8px;font-size:.78rem}.img-credits li img{background:var(--pn2);border-radius:6px;object-fit:contain}
+.img-credits li span{flex:1}.img-credits a{color:var(--ac)}
+.dv img{image-rendering:auto}
+
+/* v11 */
+.agent-card.locked{opacity:.45;filter:grayscale(.85);cursor:not-allowed}
+.agent-card.locked img{filter:brightness(.4)}
+.exclusive-art img{height:200px}

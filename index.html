@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 
@@ -56,12 +56,13 @@
         <button class="btn" id="bSet" data-i="apply"></button>
       </div>
       <div class="row">
-        <button class="btn" data-add="100">+$100</button><button class="btn" data-add="500">+$500</button><button class="btn" data-add="1000">+$1.000</button>
+        <button class="btn" data-add="100">+$100 deuda</button><button class="btn" data-add="500">+$500 deuda</button><button class="btn" data-add="1000">+$1.000 deuda</button>
       </div>
       <div class="bank-mini">
         <div><span class="lbl">BANCO · CRÉDITO</span><b id="bankDebt">$0.00</b><small id="bankLimit">Límite: $10.000</small></div>
         <button class="btn" id="bLoan">Solicitar crédito</button>
         <button class="btn" id="bPayDebt">Pagar deuda con saldo</button>
+        <div class="bank-loans" id="bankLoans"></div>
       </div>
     </div>
   </section>
@@ -101,14 +102,11 @@
   </section>
 
   <section class="sec" id="exclusive">
-    <div class="sech"><h2>EXCLUSIVOS · MATERIAS PRIMAS</h2><span class="lbl">Apuestas y drops especiales</span></div>
+    <div class="sech"><h2>EXCLUSIVOS · MATERIAS PRIMAS</h2><span class="lbl">Se abre en la misma ruleta que las demás cajas</span></div>
     <div class="exclusive-case">
-      <a href="https://ggstand.com/en/cs2/case/exclusive-cs2" target="_blank" rel="noopener" class="exclusive-art">
-        <img src="https://ggstand.com/public/storage/cases/V7SF2iyTDfpkQWUXwdRxe0vZHq8bGsWFIj25xbH5.png" alt="Caja Exclusive de CS2">
-      </a>
-      <div><h3>Exclusive Case</h3><p>Una caja premium inspirada en la case Exclusive. Apuesta $30 por intento y consigue metales, diamantes o petróleo.</p>
-        <div class="exclusive-actions"><button class="btn pri" id="bExclusive">ABRIR EXCLUSIVOS · $30</button><span id="exclusiveResult" aria-live="polite"></span></div>
-        <small>Imagen de referencia: <a href="https://ggstand.com/en/cs2/case/exclusive-cs2" target="_blank" rel="noopener">GGSTAND · Exclusive</a></small>
+      <div class="exclusive-art"><img src="img/cases/exclusivos.png" alt="Caja Exclusivos"></div>
+      <div><h3>Caja Exclusivos</h3><p>Apostás $25 por apertura y la ruleta te da metales, gemas, petróleo o, con suerte, una skin encubierta. También la encontrás en la lista de cajas (filtro «Especiales»).</p>
+        <div class="exclusive-actions"><button class="btn pri" id="bExclusive">IR A LA RULETA · $25</button></div>
       </div>
     </div>
     <div class="material-prices" id="materialPrices"></div>
@@ -116,7 +114,8 @@
 
   <section class="sec" id="agents">
     <h2>AGENTES · PERSONALIZACIÓN</h2>
-    <p class="sub">Elegí el aspecto de tu agente para esta sesión.</p>
+    <p class="sub">Elegí el aspecto de tu agente. Los agentes con candado se desbloquean al sacarlos de la Caja de Agentes.</p>
+    <div class="exclusive-actions" style="margin-bottom:10px"><button class="btn pri" id="bAgentCase">ABRIR CAJA DE AGENTES · $75</button></div>
     <div class="agent-grid" id="agentGrid"></div>
   </section>
 
@@ -152,6 +151,12 @@
     <div class="grid" id="inv"></div>
     <button class="btn more" id="bMore" data-i="more" hidden></button>
   </section>
+  <section class="sec" id="credits">
+    <details class="img-credits"><summary>Créditos de imágenes</summary>
+      <p class="lbl">Estas skins no tienen foto en el catálogo. Las imágenes son ilustraciones propias en PNG (no oficiales); las skins y sus nombres son © Valve Corporation. Podés reemplazarlas por una foto de uso libre con el mismo nombre de archivo en <code>img/skins/</code>.</p>
+      <ul id="imgCredits"></ul>
+    </details>
+  </section>
 </main>
 
 <footer class="site wrap"><span data-i="foot"></span><p class="cred"><span data-i="cred"></span> <a href="https://github.com/ByMykel/CSGO-API" target="_blank" rel="noopener">ByMykel/CSGO-API</a> <span data-i="cred2"></span></p><p class="cred" data-i="cred3"></p><button class="lnk" id="bReset"></button></footer>
@@ -159,7 +164,7 @@
 <dialog id="dlg" aria-label="Contenido de la caja"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="data.js?v=9"></script>
-<script src="script.js?v=9"></script>
+<script src="data.js?v=11"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>

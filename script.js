@@ -7,7 +7,7 @@ var STORE='cs2sim-v2',PAGE=48;
 var ACS={amber:'#f2a93b',cyan:'#2cc8e8',green:'#3ddc84',violet:'#a78bfa',red:'#ff5d5d',pink:'#ff7ac6'};
 
 /* ---------- estado */
-var DEF=function(){return{bal:500,debt:0,uid:1,agent:'agent-mercenario.png',inv:[],progress:{level:0,xp:0,medals:0,totalXp:0},
+var DEF=function(){return{bal:500,debt:0,loans:[],creditBonus:0,bankLog:[],uid:1,agent:'agent-mercenario.png',agents:['agent-mercenario.png'],inv:[],progress:{level:0,xp:0,medals:0,totalXp:0},
   hist:{tips:0,spent:0,won:0,opened:0,best:null,counts:{1:0,2:0,3:0,4:0,5:0},st:0,bjStreak:0,bjBestStreak:0,bjWins:0},
   set:{lang:'es',mode:'dark',ac:'amber',fast:false,snd:true,vox:true,qty:1,sort:'val',tag:'all',cid:'clasica'}}};
 var S=DEF();
@@ -62,7 +62,16 @@ function svgArt(it){
   var u='data:image/svg+xml,'+encodeURIComponent(svg);AC.set(k,u);return u;
 }
 
-function art(it){if(it.asset)return it.asset;var e=IT[it.w+'|'+it.s];return e&&e[0]?IMGB+e[0]+'/256fx256f':'img/skin-placeholder.png'}
+/* Skins sin foto en el catálogo: ilustraciones PNG propias (img/skins). Se pueden reemplazar por fotos libres con el mismo nombre de archivo. */
+var LOCALART={
+ '★ Karambit|Gamma Doppler (Emerald)':'karambit-gamma-doppler-emerald','★ Butterfly Knife|Doppler (Sapphire)':'butterfly-doppler-sapphire',
+ '★ M9 Bayonet|Doppler (Ruby)':'m9-doppler-ruby','★ Talon Knife|Doppler (Black Pearl)':'talon-doppler-black-pearl',
+ '★ Sport Gloves|Vice':'sport-gloves-vice','★ Specialist Gloves|Crimson Kimono':'specialist-gloves-crimson-kimono',
+ 'AWP|Dragon Lore':'awp-dragon-lore','AK-47|Wild Lotus':'ak-47-wild-lotus','M4A4|Howl':'m4a4-howl','AWP|Gungnir':'awp-gungnir',
+ 'Desert Eagle|Jörmungandr (Emerald)':'desert-eagle-jormungandr-emerald','AK-47|Gold Arabesque':'ak-47-gold-arabesque'};
+function hasLocalArt(it){return !it.asset&&!!LOCALART[it.w+'|'+it.s]}
+function creditHTML(it){return hasLocalArt(it)?'<i class="credit">Img: ilustración propia · skin © Valve</i>':''}
+function art(it){if(it.asset)return it.asset;var lk=LOCALART[it.w+'|'+it.s];if(lk)return 'img/skins/'+lk+'.png';var e=IT[it.w+'|'+it.s];return e&&e[0]?IMGB+e[0]+'/256fx256f':'img/skin-placeholder.png'}
 function im(it,w,h){return '<img src="'+art(it)+'" alt="" decoding="async" data-w="'+esc(it.w)+'" data-s="'+esc(it.s)+'" data-r="'+it.r+'"'+(w?' width="'+w+'" height="'+h+'"':'')+'>'}
 document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.dataset.r&&!i.dataset.fb){i.dataset.fb=1;i.src='img/skin-placeholder.png'}},true);
 
@@ -107,6 +116,7 @@ function build(k,r,o){
   return{id:S.uid++,w:p[0],s:p[1],r:r,wi:i,fl:fl,st:stt,price:r2(price),t:Date.now()};
 }
 function makeItem(c,forceRar){
+  if(c.special)return c.roll();
   var r=forceRar||rollRar(c),pool;
   for(;;){pool=r===5?c.r:c.pools[r];if(pool.length||r<=1)break;r--}
   var k=r===5?wpick(pool,function(k){return IT[k][1]}):pick(pool);
@@ -116,7 +126,7 @@ function filler(c){return makeItem(c)}
 
 /* ---------- vistas */
 function card(it,extra){
-  return '<div class="it" style="--rc:'+RAR[it.r].hex+'">'+im(it,140,84)+'<b>'+(it.st?'<span class="st">StatTrak™</span> ':'')+esc(it.w)+'</b><span>'+esc(it.s)+(it.wi!=null&&extra!==0?' · '+wname(it.wi):'')+'</span>'+(extra||'')+'</div>';
+  return '<div class="it" style="--rc:'+RAR[it.r].hex+'">'+im(it,140,84)+'<b>'+(it.st?'<span class="st">StatTrak™</span> ':'')+esc(it.w)+'</b><span>'+esc(it.s)+(it.wi!=null&&extra!==0&&!it.asset?' · '+wname(it.wi):'')+'</span>'+(extra||'')+creditHTML(it)+'</div>';
 }
 function curCase(){return CASES.filter(function(c){return c.id===S.set.cid})[0]||CASES[0]}
 function renderI18n(){
@@ -131,13 +141,13 @@ function renderSw(){
   $('#sw').innerHTML=Object.keys(ACS).map(function(k){return '<button style="--c:'+ACS[k]+'" data-ac="'+k+'" aria-label="'+k+'" aria-pressed="'+(S.set.ac===k)+'"></button>'}).join('');
 }
 function renderChips(){
-  $('#chips').innerHTML=['all','new','mid','old','kn','gl'].map(function(k){return '<button data-tag="'+k+'" aria-pressed="'+(S.set.tag===k)+'">'+T({new:'tag_new',mid:'tag_mid',old:'tag_old'}[k]||k)+'</button>'}).join('');
+  $('#chips').innerHTML=['all','esp','new','mid','old','kn','gl'].map(function(k){return '<button data-tag="'+k+'" aria-pressed="'+(S.set.tag===k)+'">'+T({new:'tag_new',mid:'tag_mid',old:'tag_old'}[k]||k)+'</button>'}).join('');
 }
 function renderCases(){
   var list=CASES.filter(function(c){return S.set.tag==='all'||c.tag===S.set.tag});
   $('#cases').innerHTML=list.map(function(c){
     
-    return '<div class="case'+(c.id===S.set.cid?' on':'')+'"><div class="ci"><img src="'+IMGB+c.img+'/256fx256f" alt="" decoding="async" loading="lazy" data-w="'+esc(c.name)+'" data-s="" data-r="3"></div><button class="pick" data-id="'+c.id+'" aria-pressed="'+(c.id===S.set.cid)+'"><b>'+esc(cname(c))+'</b><span class="d">'+esc(cdesc(c))+'</span><span class="pr">'+money(c.price)+' '+T('per')+'</span></button><button class="vw" data-view="'+c.id+'">'+T('view')+'</button></div>';
+    return '<div class="case'+(c.id===S.set.cid?' on':'')+'"><div class="ci"><img src="'+(c.local?c.local:IMGB+c.img+'/256fx256f')+'" alt="" decoding="async" loading="lazy" data-w="'+esc(c.name)+'" data-s="" data-r="3"></div><button class="pick" data-id="'+c.id+'" aria-pressed="'+(c.id===S.set.cid)+'"><b>'+esc(cname(c))+'</b><span class="d">'+esc(cdesc(c))+'</span><span class="pr">'+money(c.price)+' '+T('per')+'</span></button><button class="vw" data-view="'+c.id+'">'+T('view')+'</button></div>';
   }).join('');
 }
 function renderOdds(){
@@ -202,12 +212,13 @@ function resetStrip(){
   s.innerHTML=Array.from({length:14},function(){return card(filler(c),0)}).join('');
 }
 function record(it){
+  if(it.agent){if(!Array.isArray(S.agents))S.agents=['agent-mercenario.png'];if(S.agents.indexOf(it.agent)<0)S.agents.push(it.agent)}
   S.inv.push(it);S.hist.opened++;S.hist.counts[it.r]++;if(it.st)S.hist.st++;
   if(!S.hist.best||it.price>S.hist.best.price)S.hist.best={w:it.w,s:it.s,price:it.price};
 }
 function showOne(it){
   var rs=$('#result');rs.className='result one show';rs.style.setProperty('--rc',RAR[it.r].hex);
-  rs.innerHTML=im(it)+'<div><h3>'+(it.st?'<span class="st">StatTrak™</span> ':'')+esc(it.w)+' | '+esc(it.s)+'</h3><p>'+rname(it.r)+' · '+wname(it.wi)+' · '+T('float')+' '+it.fl.toFixed(4)+' · '+money(it.price)+'</p><button class="btn" data-sell="'+it.id+'">'+T('sell')+' '+money(it.price)+'</button> <button class="btn" data-insp="'+it.id+'">'+T('insp_t')+' 3D</button></div>';
+  rs.innerHTML=im(it)+'<div><h3>'+(it.st?'<span class="st">StatTrak™</span> ':'')+esc(it.w)+(it.asset?'':' | '+esc(it.s))+'</h3><p>'+(it.asset?rname(it.r)+' · '+esc(it.s)+' · '+money(it.price):rname(it.r)+' · '+wname(it.wi)+' · '+T('float')+' '+it.fl.toFixed(4)+' · '+money(it.price))+'</p><button class="btn" data-sell="'+it.id+'">'+T('sell')+' '+money(it.price)+'</button> <button class="btn" data-insp="'+it.id+'">'+T('insp_t')+' 3D</button></div>';
 }
 function showMany(list){
   lastDrop=list.map(function(x){return x.id});
@@ -244,34 +255,108 @@ function caseAllIn(){
 function finish(drops,many){
   drops.forEach(record);busy=false;save();addXP(drops.length*XP_PER_CASE,'case');
   many?showMany(drops):showOne(drops[0]);
-  renderBal();renderStats();renderInv();
+  renderBal();renderStats();renderInv();renderMaterials();
   fx(Math.max.apply(null,drops.map(function(d){return d.r})));
 }
-function creditLimit(){return 10000+((S.progress&&S.progress.medals)||0)*3000}
+/* ---------- banco: préstamos, deuda y crédito que crece al pagar */
+var BANK_FAST_MS=15*60*1000,BANK_MIN_HOLD_MS=60*1000,BANK_BONUS_MIN=1000;
+var BANK_INT_MS=25*60*1000,BANK_INT_MIN=3,BANK_INT_MAX=10,BANK_CATCHUP=12;
+function creditLimit(){return 10000+((S.progress&&S.progress.medals)||0)*3000+(S.creditBonus||0)}
+function ensureBank(){
+  if(!Array.isArray(S.loans))S.loans=[];if(!Array.isArray(S.bankLog))S.bankLog=[];if(typeof S.creditBonus!=='number')S.creditBonus=0;
+  var sum=S.loans.reduce(function(a,l){return a+l.left},0);
+  if((S.debt||0)>sum+.005)S.loans.push({amt:r2(S.debt-sum),left:r2(S.debt-sum),t:Date.now(),kind:'loan',nx:Date.now()+BANK_INT_MS});
+  S.debt=r2(S.loans.reduce(function(a,l){return a+l.left},0));
+}
+/* cada 25 min cada préstamo suma entre 3% y 10% (sorteado) sobre lo que queda por pagar */
+function accrueInterest(){
+  var now=Date.now(),grown=0,ticks=0,last=0;
+  S.loans.forEach(function(l){
+    if(!l.nx){l.nx=now+BANK_INT_MS;return}
+    var n=0;
+    while(l.nx<=now&&n<BANK_CATCHUP){
+      var p=Math.round((BANK_INT_MIN+Math.random()*(BANK_INT_MAX-BANK_INT_MIN))*10)/10,add=r2(l.left*p/100);
+      l.left=r2(l.left+add);grown=r2(grown+add);l.nx+=BANK_INT_MS;n++;last=p;
+    }
+    if(l.nx<=now)l.nx=now+BANK_INT_MS; /* tras mucho tiempo sin abrir la página se cobran como máximo BANK_CATCHUP períodos */
+    ticks+=n;
+  });
+  if(grown>0){
+    S.debt=r2(S.loans.reduce(function(a,l){return a+l.left},0));
+    var m=ticks===1?'Interés '+last+' %: +'+money(grown)+' de deuda':'Intereses ('+ticks+' períodos): +'+money(grown)+' de deuda';
+    bankLog(m);toast(m);save();
+  }
+  return grown;
+}
+function bankAvail(){return r2(Math.max(0,creditLimit()-(S.debt||0)))}
+function bankLog(m){S.bankLog.unshift(m);S.bankLog=S.bankLog.slice(0,5)}
+function fmtAge(ms){var m=Math.floor(ms/60000);return m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
+function borrow(amount,kind){
+  accrueInterest();amount=Math.min(r2(amount),bankAvail());if(amount<=0)return 0;
+  S.loans.push({amt:amount,left:amount,t:Date.now(),kind:kind||'loan',nx:Date.now()+BANK_INT_MS});
+  S.debt=r2((S.debt||0)+amount);S.bal=r2(S.bal+amount);return amount;
+}
+/* paga a los préstamos más viejos primero; al saldar uno, da más límite según cuánto tardaste */
+function payLoans(amount){
+  accrueInterest();
+  amount=r2(Math.min(Math.max(0,amount||0),S.debt||0));var left=amount,done=[];
+  for(var i=0;i<S.loans.length&&left>0;i++){
+    var l=S.loans[i],p=Math.min(l.left,left);l.left=r2(l.left-p);left=r2(left-p);
+    if(l.left<=.004){l.left=0;done.push(l)}
+  }
+  S.loans=S.loans.filter(function(l){return l.left>0});
+  S.debt=r2(S.loans.reduce(function(a,l){return a+l.left},0));
+  done.forEach(function(l){
+    var held=Date.now()-l.t,msg;
+    if(l.amt<BANK_BONUS_MIN)msg='Pagaste un préstamo de '+money(l.amt)+' (los menores a '+money(BANK_BONUS_MIN)+' no dan más crédito)';
+    else if(held<BANK_MIN_HOLD_MS)msg='Pagaste '+money(l.amt)+' demasiado rápido: el banco no te sube el límite';
+    else{var inc=held<=BANK_FAST_MS?5000:3000;S.creditBonus+=inc;msg='Préstamo de '+money(l.amt)+' pagado en '+fmtAge(held)+' → +'+money(inc)+' de límite'}
+    bankLog(msg);toast(msg);
+  });
+  return amount;
+}
 function applyProfit(amount){
-  amount=r2(Math.max(0,amount||0));
-  var paid=Math.min(S.debt||0,amount);
-  S.debt=r2((S.debt||0)-paid);
+  amount=r2(Math.max(0,amount||0));accrueInterest();
+  var paid=payLoans(Math.min(S.debt||0,amount));
   S.bal=r2(S.bal+amount-paid);
   S.hist.won=r2(S.hist.won+amount);
   return{paid:paid,net:r2(amount-paid)};
 }
 function renderBank(){
   var d=$('#bankDebt'),l=$('#bankLimit'),b=$('#bLoan'),p=$('#bPayDebt');
-  if(!d)return;
-  d.textContent=money(S.debt||0);l.textContent='Límite: '+money(creditLimit())+' · Disponible: '+money(Math.max(0,creditLimit()-(S.debt||0)));
-  b.disabled=(S.debt||0)>=creditLimit();p.disabled=!(S.debt>0&&S.bal>0);
-  b.textContent='Solicitar '+money(Math.min(10000,Math.max(0,creditLimit()-(S.debt||0))));
+  if(!d)return;ensureBank();accrueInterest();
+  var av=bankAvail();
+  d.textContent=money(S.debt||0);
+  l.textContent='Límite: '+money(creditLimit())+' · Disponible: '+money(av);
+  b.disabled=av<=0;p.disabled=!(S.debt>0&&S.bal>0);
+  b.textContent='Solicitar '+money(Math.min(10000,av));
+  document.querySelectorAll('[data-add]').forEach(function(x){x.disabled=av<=0});
+  var now=Date.now(),h='<small>Interés: entre 3 % y 10 % cada 25 min sobre lo que debés.</small>';
+  S.loans.forEach(function(ln){
+    var age=now-ln.t,tag=ln.amt<BANK_BONUS_MIN?'sin bono':age<BANK_MIN_HOLD_MS?'bono desde 1 min':age<=BANK_FAST_MS?'bono +$5.000 (si pagás en '+fmtAge(BANK_FAST_MS-age)+')':'bono +$3.000';
+    h+='<div class="loan"><span>'+money(ln.left)+' <small>de '+money(ln.amt)+'</small></span><small>'+fmtAge(age)+' · interés en '+fmtAge(Math.max(0,(ln.nx||now)-now))+' · '+tag+'</small></div>';
+  });
+  if(!S.loans.length)h+='<small>Sin deudas. Pagá un préstamo de $1.000 o más para subir tu límite: +$5.000 si lo saldás en 15 min, +$3.000 si tardás más.</small>';
+  h+=S.bankLog.map(function(m){return '<small class="blog">'+esc(m)+'</small>'}).join('');
+  $('#bankLoans').innerHTML=h;
 }
 function requestCredit(){
-  var available=r2(Math.max(0,creditLimit()-(S.debt||0))),amount=Math.min(10000,available);
+  var amount=borrow(Math.min(10000,bankAvail()),'loan');
   if(amount<=0){toast('Límite de crédito alcanzado');return}
-  S.debt=r2((S.debt||0)+amount);S.bal=r2(S.bal+amount);save();renderBal();renderBank();toast('Crédito acreditado: '+money(amount));
+  save();renderBal();renderBank();toast('Crédito acreditado: '+money(amount));
 }
 function payDebt(){
+  accrueInterest();
   var amount=Math.min(S.debt||0,S.bal);
   if(amount<=0)return;
-  S.bal=r2(S.bal-amount);S.debt=r2(S.debt-amount);save();renderBal();renderBank();toast('Pagaste '+money(amount)+' de deuda');
+  S.bal=r2(S.bal-amount);payLoans(amount);save();renderBal();renderBank();toast('Pagaste '+money(amount)+' de deuda');
+}
+/* recargas rápidas (+100/+500/+1000) y "fijar saldo": ahora son deuda con el banco */
+function topUp(amount){
+  var got=borrow(amount,'topup');
+  if(got<=0){toast('Sin crédito disponible en el banco');return 0}
+  if(got<amount)toast('Solo había '+money(got)+' de crédito disponible');
+  save();renderBal();addXP(Math.max(10,Math.floor(got/10)),'recharge');return got;
 }
 function sell(id){
   var i=S.inv.findIndex(function(x){return x.id===id});if(i<0)return;
@@ -555,6 +640,14 @@ function bjEnd(o){
 /* ---------- contenido de la caja */
 function viewCase(id){
   var c=CASES.filter(function(x){return x.id===id})[0];if(!c)return;
+  if(c.special){
+    var hs='<button class="btn x" data-close="1">'+T('close')+'</button><h3>'+esc(cname(c))+' · '+money(c.price)+'</h3><p class="d" style="color:var(--mu)">'+esc(cdesc(c))+'</p>';
+    [1,2,3,4,5].forEach(function(r){
+      var es=c.entries.filter(function(e){return e.r===r});if(!es.length)return;
+      hs+='<div class="rr"><h4><i style="--c:'+RAR[r].hex+'"></i>'+rname(r)+' · '+c.od[r-1]+'%</h4><ul>'+es.map(function(e){return '<li>'+esc(e.label)+' · '+money(e.price)+' · '+(Math.round(e.pct*100)/100)+'%</li>'}).join('')+'</ul></div>';
+    });
+    var dg=$('#dlg');dg.innerHTML=hs;if(dg.showModal)dg.showModal();else dg.setAttribute('open','');return;
+  }
   var h='<button class="btn x" data-close="1">'+T('close')+'</button><h3>'+esc(cname(c))+' · '+money(c.price)+'</h3><p class="d" style="color:var(--mu)">'+esc(cdesc(c))+'</p>';
   [1,2,3,4,5].forEach(function(r){
     if(!(c.od[r-1]>0))return;
@@ -574,39 +667,64 @@ function viewCase(id){
 
 /* ---------- caja exclusiva de materias primas */
 var MATERIALS=[
- {id:'gold',name:'Oro · 1 g',price:121.75,rar:5,img:'gold.png',chance:8},
- {id:'diamond',name:'Diamante · 1 ct',price:900,rar:5,img:'diamond.png',chance:2},
- {id:'silver',name:'Plata · 100 g',price:148,rar:4,img:'silver.png',chance:18},
- {id:'copper',name:'Cobre · 1 kg',price:12.4,rar:2,img:'copper.png',chance:30},
- {id:'bronze',name:'Bronce · 1 kg',price:8,rar:1,img:'bronze.png',chance:27},
- {id:'oil',name:'Petróleo · 50 L',price:25.5,rar:3,img:'oil.png',chance:15}
+ {id:'gold',name:'Oro · 1 g',price:121.75,rar:5,img:'gold.png',chance:6},
+ {id:'diamond',name:'Diamante · 1 ct',price:900,rar:5,img:'diamond.png',chance:1},
+ {id:'ruby',name:'Rubí · 1 ct',price:700,rar:5,img:'ruby.png',chance:1.5},
+ {id:'emerald',name:'Esmeralda · 1 ct',price:450,rar:5,img:'emerald.png',chance:2},
+ {id:'sapphire',name:'Zafiro · 1 ct',price:350,rar:4,img:'sapphire.png',chance:2.5},
+ {id:'platinum',name:'Platino · 10 g',price:320,rar:4,img:'platinum.png',chance:4},
+ {id:'silver',name:'Plata · 100 g',price:148,rar:4,img:'silver.png',chance:12},
+ {id:'oil',name:'Petróleo · 50 L',price:25.5,rar:3,img:'oil.png',chance:8},
+ {id:'amethyst',name:'Amatista · 100 g',price:60,rar:3,img:'amethyst.png',chance:7},
+ {id:'copper',name:'Cobre · 1 kg',price:12.4,rar:2,img:'copper.png',chance:15},
+ {id:'titanium',name:'Titanio · 1 kg',price:18,rar:2,img:'titanium.png',chance:8},
+ {id:'bronze',name:'Bronce · 1 kg',price:8,rar:1,img:'bronze.png',chance:10},
+ {id:'iron',name:'Hierro · 10 kg',price:6,rar:1,img:'iron.png',chance:12},
+ {id:'coal',name:'Carbón · 25 kg',price:4,rar:1,img:'coal.png',chance:10}
 ];
+var MAT_TOTAL=MATERIALS.reduce(function(a,m){return a+m.chance},0);
 function materialArt(it){return it.asset||null}
 function renderMaterials(){
  var box=$('#materialPrices');if(!box)return;
- box.innerHTML='<p class="lbl" style="grid-column:1/-1">Valores simulados de referencia en USD; oro/plata/cobre/petróleo aproximados al 08-12-2026. Diamante y bronce son valores de juego.</p>'+MATERIALS.map(function(m){return '<div class="material-price"><img src="img/materials/'+m.img+'" alt=""><span>'+m.name+'<b>'+money(m.price)+'</b></span></div>'}).join('');
+ box.innerHTML='<p class="lbl" style="grid-column:1/-1">Valores simulados de referencia en USD; oro/plata/cobre/petróleo aproximados al 08-12-2026; Diamante, bronce, gemas, platino, titanio, hierro, carbón y amatista son valores de juego.</p>'+MATERIALS.map(function(m){return '<div class="material-price"><img src="img/materials/'+m.img+'" alt=""><span>'+m.name+'<b>'+money(m.price)+'</b></span></div>'}).join('');
  var ag=$('#agentGrid');if(ag){
-  var names={'agent-mercenario.png':'Mercenario','agent-viper.png':'Viper','agent-elite.png':'Élite','agent-ghost.png':'Fantasma','agent-urban.png':'Urbano','agent-royal.png':'Royal'};
-  ag.innerHTML=Object.keys(names).map(function(k){return '<button class="agent-card" data-agent="'+k+'" aria-pressed="'+(S.agent===k)+'"><img src="img/agents/'+k+'" alt=""><b>'+names[k]+'</b></button>'}).join('');
+  if(!Array.isArray(S.agents))S.agents=['agent-mercenario.png'];
+  ag.innerHTML=AGENTS.map(function(a){var own=S.agents.indexOf(a.f)>=0;return '<button class="agent-card'+(own?'':' locked')+'" data-agent="'+a.f+'" aria-pressed="'+(S.agent===a.f)+'"'+(own?'':' disabled')+'><img src="img/agents/'+a.f+'" alt=""><b>'+(own?a.n:'🔒 '+a.n)+'</b></button>'}).join('');
  }
 }
 var EXCLUSIVE_SKINS=['AWP|Medusa','AUG|Akihabara Accept','AWP|The Prince','M4A1-S|Knight','Negev|Mjölnir'];
-function openExclusive(){
- var cost=25;if(S.bal<cost){toast('Saldo insuficiente para la caja Exclusivos');return}
- S.bal=r2(S.bal-cost);S.hist.spent=r2(S.hist.spent+cost);
- var it,m,skinDrop=Math.random()<.02;
- if(skinDrop){
-   var key=pick(EXCLUSIVE_SKINS);it=build(key,4);m={name:it.w+' | '+it.s,rar:4,price:it.price};
- }else{
-   var roll=Math.random()*100,acc=0;m=MATERIALS[MATERIALS.length-1];
-   for(var i=0;i<MATERIALS.length;i++){acc+=MATERIALS[i].chance;if(roll<acc){m=MATERIALS[i];break}}
-   it={id:S.uid++,w:m.name,s:'Exclusivos',r:m.rar,wi:0,fl:0,st:false,price:m.price,t:Date.now(),asset:'img/materials/'+m.img,material:m.id};
- }
- S.inv.push(it);S.hist.opened++;S.hist.counts[m.rar]=(S.hist.counts[m.rar]||0)+1;
- $('#exclusiveResult').textContent='Obtuviste '+m.name+' · '+money(it.price);
- $('#result').className='result one show';$('#result').style.setProperty('--rc',RAR[m.rar].hex);
- $('#result').innerHTML='<img src="'+art(it)+'" alt=""><div><h3>'+esc(m.name)+'</h3><p>Drop de la caja Exclusivos · '+money(it.price)+'</p><button class="btn" data-sell="'+it.id+'">'+T('sell')+' '+money(it.price)+'</button></div>';
- save();renderBal();renderStats();renderInv();SND.reveal(m.rar);addXP(40,'exclusive');
+var AGENTS=[
+ {f:'agent-mercenario.png',n:'Mercenario',r:1,price:8,w:30},
+ {f:'agent-urban.png',n:'Urbano',r:1,price:10,w:30},
+ {f:'agent-ghost.png',n:'Fantasma',r:2,price:35,w:24},
+ {f:'agent-viper.png',n:'Viper',r:3,price:120,w:10},
+ {f:'agent-elite.png',n:'Élite',r:4,price:420,w:5},
+ {f:'agent-royal.png',n:'Royal',r:5,price:1500,w:1}
+];
+/* Cajas especiales: entran a la misma lista y usan la misma ruleta que las demás.
+   Cada entrada: peso, rareza, etiqueta, precio y función que arma el ítem. */
+function mkSpecial(o){
+  var tot=o.entries.reduce(function(a,e){return a+e.w},0),od=[0,0,0,0,0];
+  o.entries.forEach(function(e){e.pct=e.w/tot*100;od[e.r-1]+=e.pct});
+  od=od.map(function(v){return Math.round(v*100)/100});
+  var c={id:o.id,name:o.name,en:o.en||o.name,desc:o.desc,den:o.den||o.desc,price:o.price,tag:'esp',local:o.local,special:true,od:od,entries:o.entries,r:[],pools:{}};
+  c.roll=function(){var x=Math.random()*tot,acc=0,e=o.entries[o.entries.length-1];for(var i=0;i<o.entries.length;i++){acc+=o.entries[i].w;if(x<acc){e=o.entries[i];break}}return e.make()};
+  return c;
+}
+function matEntry(m){return{w:m.chance*.98,r:m.rar,label:m.name,price:m.price,make:function(){return{id:S.uid++,w:m.name,s:'Exclusivos',r:m.rar,wi:0,fl:0,st:false,price:m.price,t:Date.now(),asset:'img/materials/'+m.img,material:m.id}}}}
+function skinEntry(k){var e=IT[k];return{w:2/EXCLUSIVE_SKINS.length,r:4,label:k.replace('|',' | '),price:e[1],make:function(){return build(k,4)}}}
+function agentEntry(a){return{w:a.w,r:a.r,label:'Agente '+a.n,price:a.price,make:function(){return{id:S.uid++,w:a.n,s:'Agentes',r:a.r,wi:0,fl:0,st:false,price:a.price,t:Date.now(),asset:'img/agents/'+a.f,agent:a.f}}}}
+CASES.unshift(
+ mkSpecial({id:'agentes',name:'Caja de Agentes',en:'Agents Case',price:75,local:'img/cases/agentes.png',
+   desc:'6 agentes: del Mercenario común al Royal dorado. Cada agente que sale se desbloquea para elegirlo abajo.',den:'6 agents, from the common Mercenary to the golden Royal. Every agent you drop unlocks below.',
+   entries:AGENTS.map(agentEntry)}),
+ mkSpecial({id:'exclusivos',name:'Caja Exclusivos',en:'Exclusive Case',price:25,local:'img/cases/exclusivos.png',
+   desc:'Materias primas y gemas: carbón, hierro, metales, petróleo, rubíes y diamantes. 2% de chance de skin encubierta.',den:'Raw materials and gems, plus a 2% chance of a Covert skin.',
+   entries:MATERIALS.map(matEntry).concat(EXCLUSIVE_SKINS.map(skinEntry))})
+);
+function selectCase(id){
+  if(busy)return;S.set.cid=id;S.set.tag='all';save();renderChips();renderCases();renderOdds();renderBal();resetStrip();$('#result').className='result';
+  var r=$('#reel');if(r&&r.scrollIntoView)r.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 /* ---------- eventos */
@@ -618,7 +736,8 @@ document.addEventListener('click',function(e){
   if(d.agent){S.agent=d.agent;save();renderMaterials()}
   else if(t.id==='bLoan')requestCredit()
   else if(t.id==='bPayDebt')payDebt()
-  else if(t.id==='bExclusive')openExclusive()
+  else if(t.id==='bExclusive')selectCase('exclusivos')
+  else if(t.id==='bAgentCase')selectCase('agentes')
   else if(d.id&&!busy){S.set.cid=d.id;save();renderCases();renderOdds();renderBal();resetStrip();$('#result').className='result'}
   else if(d.view)viewCase(d.view);
   else if(d.close)$('#dlg').close();
@@ -629,8 +748,8 @@ document.addEventListener('click',function(e){
   else if(d.sellopen){sellMany(lastDrop);$('#result').className='result'}
   else if(d.qty){S.set.qty=+d.qty;save();renderQty();renderBal()}
   else if(d.tag){S.set.tag=d.tag;save();renderChips();renderCases()}
-  else if(d.add){var add=+d.add;S.bal=r2(S.bal+add);save();renderBal();addXP(Math.max(10,Math.floor(add/10)),'recharge')}
-  else if(t.id==='bSet'){var v=parseFloat($('#setamt').value);if(isFinite(v)&&v>=0){var delta=Math.max(0,v-S.bal);S.bal=r2(v);save();renderBal();if(delta>0)addXP(Math.max(10,Math.floor(delta/10)),'recharge')}}
+  else if(d.add){topUp(+d.add)}
+  else if(t.id==='bSet'){var v=parseFloat($('#setamt').value);if(isFinite(v)&&v>=0){if(v>S.bal)topUp(v-S.bal);else{S.bal=r2(v);save();renderBal()}}}
   else if(t.id==='bSellAll'){sellMany(S.inv.map(function(x){return x.id}))}
   else if(t.id==='bMore'){shown+=PAGE;renderInv()}
   else if(d.ac){S.set.ac=d.ac;document.documentElement.dataset.ac=d.ac;save();renderSw()}
@@ -662,6 +781,14 @@ $('#upQ').addEventListener('input',renderUp);
 
 if(S.bjStake&&S.bjStake.length){S.bjStake.forEach(function(i){S.inv.push(i)});S.bjStake=null;save()}
 renderAll();resetStrip();bjSay('go',1);renderVox();setTimeout(blinkLoop,2500);
+/* ---------- créditos de imágenes de skins sin foto + reloj del banco */
+function renderCredits(){
+  var box=$('#imgCredits');if(!box)return;
+  box.innerHTML=Object.keys(LOCALART).map(function(k){var n=k.replace('|',' | ');
+    return '<li><img src="img/skins/'+LOCALART[k]+'.png" alt="" width="64" height="36" loading="lazy"><span>'+esc(n)+'</span><a href="https://steamcommunity.com/market/search?q='+encodeURIComponent(k.replace('|',' '))+'" target="_blank" rel="noopener">Ver skin original</a></li>'}).join('');
+}
+ensureBank();renderCredits();renderBank();
+setInterval(function(){if(document.visibilityState==='visible')renderBank()},15000);
 })();
 
 try{renderBjStreak()}catch(e){}
